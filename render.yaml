@@ -1,0 +1,41 @@
+# Render Blueprint Configuration for AI Inference API
+# This file configures deployment on Render cloud platform
+
+services:
+  - type: web
+    name: ai-inference-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free  # Use free tier
+    region: oregon  # Choose region (oregon, frankfurt, singapore)
+    
+    # Environment variables
+    envVars:
+      - key: PYTHONPATH
+        value: /app
+      - key: LOG_LEVEL
+        value: INFO
+      - key: ENVIRONMENT
+        value: production
+      - key: PORT
+        value: 8000
+    
+    # Health check configuration
+    healthCheckPath: /health
+    
+    # Auto-deploy configuration
+    autoDeploy: true
+    
+    # Build configuration
+    buildCommand: echo "Using Docker build"
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    
+    # Scaling configuration (free tier limitations)
+    numInstances: 1
+    
+    # Disk configuration
+    disk:
+      name: ai-inference-api-disk
+      mountPath: /app/logs
+      sizeGB: 1

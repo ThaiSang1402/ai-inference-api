@@ -1,0 +1,42 @@
+# Render ignore file - files to exclude from deployment
+
+# Development files
+.git/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local development
+.env
+.env.local
+docker-compose.override.yml
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+# Test files (keep minimal for deployment)
+tests/__pycache__/
+.hypothesis/
+
+# Documentation (optional - remove if you want docs deployed)
+# docs/
+# *.md

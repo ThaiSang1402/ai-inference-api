@@ -1,0 +1,55 @@
+# Docker Compose configuration for local development
+# Task 8.3: docker-compose.yml for local development
+
+version: '3.8'
+
+services:
+  ai-inference-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: ai-inference-api
+    ports:
+      - "8000:8000"  # Task 8.2: Expose port 8000
+    environment:
+      - PYTHONPATH=/app
+      - LOG_LEVEL=INFO
+      - ENVIRONMENT=development
+    volumes:
+      # Mount source code for development (hot reload)
+      - ./app:/app/app:ro
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - ai-api-network
+
+  # Optional: Add a development database if needed in the future
+  # postgres:
+  #   image: postgres:13-alpine
+  #   container_name: ai-inference-db
+  #   environment:
+  #     POSTGRES_DB: ai_inference
+  #     POSTGRES_USER: postgres
+  #     POSTGRES_PASSWORD: postgres
+  #   ports:
+  #     - "5432:5432"
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   networks:
+  #     - ai-api-network
+
+networks:
+  ai-api-network:
+    driver: bridge
+
+volumes:
+  # postgres_data:  # Uncomment if using PostgreSQL
+  logs:
+    driver: local
